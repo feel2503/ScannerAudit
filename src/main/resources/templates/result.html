@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Scan Result Page</title>
+    <style>
+        /* 기본 폰트 및 여백 설정 */
+        body {
+            font-family: 'Noto Sans KR', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            color: #333;
+            background-color: #fcfcfc;
+        }
+
+        h1 {
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            font-size: 1.5em;
+            color: #222;
+        }
+
+        /* 테이블을 감싸는 영역 (가로 스크롤 생성) */
+        .table-container {
+            width: 100%;
+            overflow-x: auto; /* 컬럼이 많을 때 가로 스크롤 생성 */
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-radius: 5px;
+            background-color: #fff;
+        }
+
+        /* 테이블 기본 스타일 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap; /* 텍스트 줄바꿈 방지 */
+        }
+
+        thead {
+            background-color: #f0f2f5;
+        }
+
+        th {
+            font-weight: 600;
+            text-align: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            color: #444;
+            font-size: 0.9em;
+        }
+
+        td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+            text-align: center; /* 데이터 중앙 정렬 */
+            vertical-align: middle;
+            color: #555;
+        }
+
+        /* 테이블 행 호버 및 짝수/홀수 색상 */
+        tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f7ff; /* 마우스 올렸을 때 옅은 파란색 */
+        }
+
+        /* 페이지네이션 스타일 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            gap: 8px;
+        }
+
+        .pagination a, .pagination strong {
+            padding: 6px 12px;
+            text-decoration: none;
+            border: 1px solid #ddd;
+            color: #555;
+            border-radius: 4px;
+            font-size: 0.9em;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .pagination a:hover {
+            background-color: #f0f2f5;
+            border-color: #ccc;
+        }
+
+        .pagination strong {
+            background-color: #0056b3; /* 현재 페이지 파란색 강조 */
+            color: white;
+            border-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Scan result</h1>
+
+    <div style="margin-bottom: 10px; text-align: right;">
+        <a th:if="${testId != null}"
+           th:href="@{/download/excel(testId=${testId})}"
+           class="btn-download">
+            엑셀 저장 (Test ID: [[${testId}]])
+        </a>
+    </div>
+
+    <style>
+        .btn-download {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .btn-download:hover {
+            background-color: #218838;
+        }
+    </style>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>Test ID</th>
+                <th>SN</th>
+                <th>Model</th>
+                <th>Date</th>
+                <th>Result Str</th>
+                <th>scanCount</th>
+                <th>FailCount</th>
+                <th>Scan Time</th>
+                <th>Elapsed Time</th>
+                <th>Main Batt(mA)</th>
+                <th>Main Batt(%)</th>
+                <th>Main Batt(mV)</th>
+                <th>Backup Batt(%)</th>
+                <th>Backup Batt(mV)</th>
+                <th>TerminalTemp</th>
+                <th>Charging Flag</th>
+                <th>BarCode Data</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="resultData : ${resultData}">
+                <td th:text="${resultData.testId}">123</td>
+                <td th:text="${resultData.terminalSn}">123</td>
+                <td th:text="${resultData.model}">string</td>
+                <td th:text="${resultData.regDateTime}">2026-04-21T10:04:40.333936</td>
+                <td th:text="${resultData.strResult}">0</td>
+                <td th:text="${resultData.scanCount}">string</td>
+                <td th:text="${resultData.failCount}">string</td>
+                <td th:text="${resultData.scanTime}">0</td>
+                <td th:text="${resultData.elapsedTime}">string</td>
+                <td th:text="${resultData.mainBattMa}">0</td>
+                <td th:text="${resultData.mainBattPer}">0</td>
+                <td th:text="${resultData.mainBattMv}">0</td>
+                <td th:text="${resultData.backupBattPer}">0</td>
+                <td th:text="${resultData.backupBattMv}">0</td>
+                <td th:text="${resultData.terminalTemp}">0.0</td>
+                <td th:text="${resultData.chargingFlag}">string</td>
+                <td th:text="${resultData.barcodeData}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <th:block th:each="page : ${#numbers.sequence(startPage, endPage)}">
+            <a th:if="${page != nowPage}"
+               th:href="@{/result(page=${page-1}, testId=${testId})}"
+               th:text="${page}">
+            </a>
+
+            <strong th:if="${page == nowPage}" th:text="${page}"></strong>
+        </th:block>
+    </div>
+
+
+
+</body>
+</html>
